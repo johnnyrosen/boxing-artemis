@@ -1,0 +1,130 @@
+[build-system]
+# Minimum requirements for the build system to execute.
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boxing_artemis"
+version = "0.8.4"
+description = "Anomaly search and boxing for profiles"
+license = {file = "LICENSE"}
+classifiers = ["Private :: Do Not Upload"]  # prevent accidental upload to PyPI
+requires-python = ">=3.12"  # it is highly recommended to only specify a lower bound
+dependencies = [
+  "numpy<2.0.0",
+  "scipy~=1.17.0",
+  "scikit-learn~=1.9.0",
+  "kneed~=0.8.5",
+  "xarray~=2026.4.0"
+]
+
+[project.optional-dependencies]
+ropc = [
+  "ropc>=24.0",
+]
+dev = [
+  "pytest",
+  "pytest-cov",
+  "pytest-mock",
+  "pytest-custom_exit_code",
+  "coverage[toml]",
+  "ruff",
+  "vulture",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+extend-exclude = []
+exclude = ["**/_gen/*", "**/tests/**"]
+
+[tool.ruff.lint]
+# for an overview of all available rules, see https://docs.astral.sh/ruff/rules/
+select = [
+  ### ruff defaults (Flake8's F rules, along with a subset of the E rules, omitting any stylistic rules)
+  "E4",
+  "E7",
+  "E9",
+  "F",
+  # Note: The stylistic pycodestyle E and W rules can be ignored, we use `ruff format` anyway.
+
+  ### additional rules
+  # flake8-bugbear
+  "B",
+  # McCabe complexity (included in flake8)
+  "C901",
+  # pydocstyle (compliance with Python docstring conventions, set convention in tool.ruff.lint.pydocstyle)
+  "D",
+  # isort (sorting imports)
+  "I",
+  # NumPy specific rules
+  "NPY",
+  # pylint (possible sub categories: "C" (Convention), "E" (Error), "R" (Refactor), "W" (Warning))
+  "PL",
+  # pandas-vet (opinionated linting for pandas code)
+  "PD",
+  # Ruff-specific rules
+  "RUF",
+  # flake8-bandit (security checks)
+  "S",
+  # flake8-simplify (helps you simplify your code)
+  "SIM",
+  # Perflint (performance anti-patterns)
+  "PERF",
+  # pyupgrade (check syntax for newer versions of the language)
+  "UP",
+
+  ### other rules that could be interesing, uncomment if you want to use them
+  # flake8-annotations (detect the absence of PEP 3107-style function annotations)
+  #"ANN",
+  # flake8-type-checking (Lets you know which imports to move in or out of type-checking blocks)
+  #"TCH",
+]
+extend-ignore = [
+  "S101",  # Use of assert detected -- we allow assert statements for internal contract definitions
+  "S104",  # Possible binding to all names detected -- we allow binding to all names
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/scripts/*" = [
+  "INP001",  # don't require the presence of an __init__.py file in scripts
+  "T201",  # print statements in scripts are fine
+]
+"**/tests/**/*" = [
+  "PLC1901",  # compare-to-empty-string -- sometimes makes sense in tests
+  "PLR2004",  # magic-value-comparison -- tests have a lot of magic values
+  "PLR6301",  # no-self-use -- classes in tests are often only used for grouping the tests
+  "S",  # flake8-bandit checks don't really apply for tests (like forbidding assert)
+  "TID252",  # allow relative imports in tests
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"  # available options are "google" | "numpy" | "pep257"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests/unit_tests"]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/__init__.py",
+        "**/_gen/*",
+       ]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "raise AssertionError",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+  "if typing.TYPE_CHECKING:"
+]
+show_missing = true
+# Note: Set coverage fail threshold for linux in the Dockerfile directly
+fail_under = 80
+
+[tool.vulture]
+ignore_names = [
+  "configure",
+]

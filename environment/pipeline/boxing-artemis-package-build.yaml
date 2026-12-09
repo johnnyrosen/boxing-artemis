@@ -1,0 +1,48 @@
+name: $(BuildDefinitionName)_$(Date:yyyyMMdd)$(Rev:.r)
+
+variables:
+  - name: PackageFolder
+    value: 'environment/container/'
+  - group: Artemis_df
+  - group: sonar_mfl_artemis
+  - name: ArtifactoryRepository
+    value: 'pypi-local-datafusion'
+
+trigger:
+  batch: true
+  branches:
+    include:
+      - master
+      - develop
+
+pool:
+  name: $(TFS_AGENT_POOL)
+
+resources:
+  repositories:
+    - repository: boxing-artemis
+      type: git
+      name: MFL_Artemis/boxing-artemis
+
+    - repository: Infrastructure
+      type: git
+      name: MFL_Artemis/devops-infrastructure
+
+stages:
+  - template: pipelines/stages/python-package-build.yml@Infrastructure
+    parameters:
+      packageFolder: $(packageFolder)
+      artifactoryRepository: $(artifactoryRepository)
+
+  - stage: sonarcloud
+    displayName: 'SonarCloud Analysis'
+    dependsOn: build
+    jobs:
+      - job: sonarcloud_analysis
+        displayName: 'SonarCloud Analysis'
+        steps:
+          - template: pipelines/steps/sonarscanner-cloud.yml@Infrastructure
+            parameters:
+              sonarHostUrl: $(SONAR_HOST_URL)
+              sonarApiToken: $(SONAR_API_TOKEN)
+              rootSources: $(Build.SourcesDirectory)

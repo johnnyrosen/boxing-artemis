@@ -1,0 +1,8 @@
+.git
+.*
+.pyc
+__pycache__
+.pytest_chache
+
+#re-include
+!.dockerignore
